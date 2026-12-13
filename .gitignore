@@ -1,0 +1,15 @@
+target/
+node_modules/
+dist/
+.DS_Store
+src-tauri/gen/
+*.log
+artifacts/
+src-tauri/icons/android/
+src-tauri/icons/ios/
+src-tauri/THIRD-PARTY.txt
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/

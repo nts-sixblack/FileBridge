@@ -1,0 +1,20 @@
+[package]
+name = "filebridge-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "FileBridge file transfer, filename compatibility and ZIP processing library"
+repository = "https://github.com/nts-sixblack/FileBridge"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+zip = { version = "0.6.6", default-features = false, features = ["deflate"] }
+unicode-normalization = "0.1"
+tempfile = "3"
+blake3 = "1"
+crc32fast = "1"
+libc = "0.2"
+snow = "0.9"
+getrandom = "0.3"
+if-addrs = "0.13"

@@ -1,0 +1,45 @@
+{
+  "productName": "FileBridge",
+  "version": "0.1.0",
+  "identifier": "org.filebridge.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "FileBridge",
+        "width": 620,
+        "height": 510,
+        "minWidth": 560,
+        "minHeight": 460
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' asset: data:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg",
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/128x128.png"
+    ],
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "resources": {
+      "THIRD-PARTY.txt": "THIRD-PARTY.txt",
+      "../LICENSE": "LICENSE"
+    }
+  }
+}

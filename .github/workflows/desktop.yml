@@ -1,0 +1,51 @@
+name: Desktop builds
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundle: dmg
+          - os: windows-latest
+            bundle: nsis
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_HTTP_MULTIPLEXING: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: npm ci
+      - run: npm run notices
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install chromium
+      - run: npx playwright test
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: npm run tauri -- build --bundles ${{ matrix.bundle }}
+      - name: Collect unsigned installers and hashes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory artifacts
+          $files = Get-ChildItem target/release/bundle -Recurse -Include *.dmg,*.exe
+          if (!$files) {throw "Missing installer"}
+          foreach ($file in $files) {
+            Copy-Item $file.FullName artifacts
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
+            "$hash  $($file.Name)" | Add-Content artifacts/SHA256SUMS
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FileBridge-${{ matrix.os }}
+          path: artifacts/
